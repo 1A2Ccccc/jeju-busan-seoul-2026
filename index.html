@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>济州 · 釜山 · 首尔｜2026 圣诞 7 日</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="eyebrow">JEJU · BUSAN · SEOUL</div>
+    <h1>济州 <i>·</i> 釜山 <i>·</i> 首尔</h1>
+    <div class="sub">2026 圣诞跨城 · 12.21 — 12.27 · 2 人</div>
+  </div>
+  <div class="topright">
+    <button id="printBtn" class="ghost">导出 PDF</button>
+  </div>
+</header>
+
+<nav id="dayNav" class="daynav" aria-label="切换日期"></nav>
+
+<main class="layout">
+  <section class="mapwrap">
+    <div id="map"></div>
+    <div class="mapbar">
+      <span id="mapTitle">全部行程</span>
+      <span class="hint">点数字看详情 · 蓝线是当天路线</span>
+    </div>
+  </section>
+  <section class="panel" id="dayPanel"></section>
+</main>
+
+<section class="sec" id="shopsSec">
+  <div class="sec-head">
+    <h2>查过的店</h2>
+    <p>评分后面的数字是评价条数。查不到可靠评分的写「—」，没有编。出发前在 Naver Map 再确认一次营业时间。</p>
+  </div>
+  <div id="shopWrap"></div>
+</section>
+
+<section class="sec" id="askSec">
+  <div class="sec-head"><h2>还没定的几件事</h2><p>这几处留给你们一起拍板，页面上先按默认走。</p></div>
+  <div id="askWrap"></div>
+</section>
+
+<section class="sec" id="checkSec">
+  <div class="sec-head"><h2>行前清单</h2><p>真正会影响行程的几件事。</p></div>
+  <div id="checkWrap"></div>
+</section>
+
+<section class="print-only" id="printAll"></section>
+
+<button id="whereBtn" class="fab">我现在在哪？<span>→ 下一站</span></button>
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-inner">
+    <div class="sheet-head">
+      <h3>选你现在的位置</h3>
+      <button id="sheetClose" class="x" aria-label="关闭">×</button>
+    </div>
+    <div id="sheetBody" class="sheet-body"></div>
+  </div>
+</div>
+
+<script src="vendor/leaflet.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
