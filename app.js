@@ -126,6 +126,12 @@ function navButtons(stop) {
           <a class="link" target="_blank" rel="noopener" href="${gmapLink(stop.lat, stop.lon)}">Google</a>`;
 }
 
+const TYPE_CN = { flight: "航班", train: "列车", bus: "公交", sight: "景点", food: "美食", hotel: "住宿", market: "市场", cafe: "咖啡", event: "活动", shop: "购物", walk: "步行", taxi: "打车" };
+const krw = n => "₩" + Number(n).toLocaleString("en-US");
+const storeKey = (dayId, i) => "trip-check:" + dayId + ":" + i;
+function isDone(dayId, i) { try { return localStorage.getItem(storeKey(dayId, i)) === "1"; } catch (e) { return false; } }
+function setDone(dayId, i, v) { try { v ? localStorage.setItem(storeKey(dayId, i), "1") : localStorage.removeItem(storeKey(dayId, i)); } catch (e) { } }
+
 function renderPanel(day) {
   const el = document.getElementById("dayPanel");
   if (!day) {
@@ -134,29 +140,59 @@ function renderPanel(day) {
       <td><b>${esc(d.title)}</b><br><span style="color:#857b6c;font-size:12px">${esc(d.city)} · ${d.stops.length} 站</span></td>
     </tr>`).join("");
     el.innerHTML = `<div class="dayhead"><div class="k">OVERVIEW</div><h2>7 天总览</h2>
-      <p>点任意一天进入详情；地图上三个数字是每座城市停靠点数量。</p></div>
+      <p>点任意一天进入详情；每站可以点左上角的圆圈打卡。</p></div>
       <table class="btable" style="max-width:100%"><tbody>${rows}</tbody></table>
       <div class="notes" style="margin-top:22px"><h4>怎么用</h4><ul>
+      <li>点圆圈打卡，卡片会划掉，进度存在你手机里，关掉再开还在。</li>
       <li>点地图数字或日期，进入当天的路线、时间与导航链接。</li>
-      <li>临时改计划：点右下角「我现在在哪」，选你的位置，按路程给你排好下几个点。</li>
-      <li>重排完全离线计算，没网也能用；地图瓦片没网时会空，但时间表和店铺信息照样在。</li></ul></div>`;
+      <li>临时改计划：点「我现在在哪」，选你的位置，按路程给你排下几个点。</li>
+      <li>每站右下角是参考花费，单人、韩元，不含机票酒店。</li></ul></div>`;
     el.querySelectorAll("[data-go]").forEach(tr => tr.addEventListener("click", () => select(tr.dataset.go)));
     return;
   }
-  const stops = day.stops.map((st, i) => {
-    const icons = st.type;
-    return `<li class="${icons}">
-      <div class="t">${esc(st.time)}</div>
-      <div class="g"><i></i></div>
-      <div class="c"><b>${esc(st.title)}</b>${st.sub ? `<span>${esc(st.sub)}</span>` : ""}
-      ${navButtons(st)}<button class="edit" data-idx="${i}">我在这</button></div>
-    </li>`;
+  const costs = (typeof COSTS !== "undefined" && COSTS[day.id]) || [];
+  let doneCount = day.stops.filter((_, i) => isDone(day.id, i)).length;
+  const cards = day.stops.map((st, i) => {
+    const done = isDone(day.id, i);
+    const cost = costs[i] || 0;
+    return `<article class="stop ${st.type}${done ? " done" : ""}" data-i="${i}">
+      <button class="tick" aria-label="打卡">${done ? "<span>✓</span>" : ""}</button>
+      <div class="sb">
+        <div class="sm"><span class="tm">${esc(st.time)}</span>
+          <span class="tag">${TYPE_CN[st.type] || "行程"}</span>
+          ${cost ? `<span class="cost">${krw(cost)}</span>` : `<span class="cost free">免费</span>`}</div>
+        <h3>${esc(st.title)}</h3>
+        ${st.sub ? `<p>${esc(st.sub)}</p>` : ""}
+        <div class="acts">${navButtons(st)}<button class="edit" data-idx="${i}">我在这</button></div>
+      </div>
+    </article>`;
   }).join("");
+  const pct = day.stops.length ? Math.round(doneCount / day.stops.length * 100) : 0;
   el.innerHTML = `<div class="dayhead"><div class="k">${esc(day.date)} · ${esc(day.weekday)} · ${esc(day.city)}</div>
-      <h2>${esc(day.title)}</h2><p>${esc(day.summary)}</p></div>
+      <h2>${esc(day.title)}</h2><p>${esc(day.summary)}</p>
+      <div class="prog">
+        <div class="progtxt"><span>已打卡 ${doneCount}/${day.stops.length}</span><span>${pct}%</span></div>
+        <i><b style="width:${pct}%"></b></i>
+      </div>
+    </div>
     <button class="where-inline" data-day="${day.id}">我现在在哪？→ 下一站</button>
-    <ul class="tl">${stops}</ul>
+    <div class="stops">${cards}</div>
     <div class="notes"><h4>当天提醒</h4><ul>${day.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>`;
+
+  el.querySelectorAll(".stop").forEach(card => {
+    card.querySelector(".tick").addEventListener("click", () => {
+      const i = +card.dataset.i;
+      const nowDone = !card.classList.contains("done");
+      card.classList.toggle("done", nowDone);
+      card.querySelector(".tick").innerHTML = nowDone ? "<span>✓</span>" : "";
+      setDone(day.id, i, nowDone);
+      const n = el.querySelectorAll(".stop.done").length;
+      const p = Math.round(n / day.stops.length * 100);
+      el.querySelector(".prog .progtxt span").textContent = `已打卡 ${n}/${day.stops.length}`;
+      el.querySelector(".prog .progtxt span:last-child").textContent = p + "%";
+      el.querySelector(".prog b").style.width = p + "%";
+    });
+  });
   el.querySelector(".where-inline").addEventListener("click", e => {
     const d = TRIP.days.find(x => x.id === e.target.dataset.day);
     openSheet(d.stops[0]);
@@ -306,7 +342,7 @@ function renderPrint() {
     <h2>${esc(d.date)} ${esc(d.weekday)} · ${esc(d.city)} · ${esc(d.title)}</h2>
     <p class="p-sum">${esc(d.summary)}</p>
     <img class="p-map" src="${PRINT_MAP[d.id]}">
-    <ul class="p-tl">${d.stops.map(s => `<li><span>${esc(s.time)}</span><div><b>${esc(s.title)}</b>${s.sub ? `<br><small>${esc(s.sub)}</small>` : ""}</div></li>`).join("")}</ul>
+    <ul class="p-tl">${d.stops.map((s, i) => { const c = (typeof COSTS !== "undefined" && COSTS[d.id] && COSTS[d.id][i]) || 0; return `<li><span>${esc(s.time)}</span><div><b>${esc(s.title)}${c ? "　₩" + c.toLocaleString("en-US") : ""}</b>${s.sub ? `<br><small>${esc(s.sub)}</small>` : ""}</div></li>`; }).join("")}</ul>
     ${d.notes.length ? `<p class="p-sum" style="margin-top:1.5mm">注意：${d.notes.map(esc).join("；")}</p>` : ""}
   </div>`);
   const shops = Object.values(TRIP.shops).map(s => `<div class="p-shop"><b>${esc(s.zh)}</b> ${esc(s.ko)} · ${esc(s.cat)}<br>
