@@ -66,31 +66,36 @@ function popupHtml(stop, day) {
 function drawAll() {
   layer.clearLayers();
   const groups = {};
+  const DAY_CITY = { d1: "济州", d2: "釜山", d3: "釜山", d4: "釜山", d5: "首尔", d6: "首尔", d7: "首尔" };
   TRIP.days.forEach(day => {
-    const city = day.city.includes("→") ? day.city.split("→").pop().trim() : day.city;
+    const city = DAY_CITY[day.id] || day.city;
     (groups[city] = groups[city] || []).push(day);
   });
   const centers = {};
+  const FIXED = { "济州": [33.4996, 126.5312], "釜山": [35.1573, 129.0616], "首尔": [37.5439, 126.9520] };
+  let seq = 0;
   Object.entries(groups).forEach(([city, days]) => {
+    seq += 1;
     const pts = days.flatMap(d => d.stops);
-    const lat = pts.reduce((a, s) => a + s.lat, 0) / pts.length;
-    const lon = pts.reduce((a, s) => a + s.lon, 0) / pts.length;
+    const lat = FIXED[city] ? FIXED[city][0] : pts.reduce((a, s) => a + s.lat, 0) / pts.length;
+    const lon = FIXED[city] ? FIXED[city][1] : pts.reduce((a, s) => a + s.lon, 0) / pts.length;
     centers[city] = [lat, lon];
     const color = days[0].color;
     const m = L.marker([lat, lon], {
       icon: L.divIcon({
         className: "",
-        html: `<div class="pin" style="width:34px;height:34px"><span style="background:${color};width:27px;height:27px;line-height:27px;font-size:12px">${days.length}</span></div>`,
+        html: `<div class="pin" style="width:34px;height:34px"><span style="background:${color};width:27px;height:27px;line-height:27px;font-size:12px">${seq}</span></div>`,
         iconSize: [34, 34], iconAnchor: [17, 17]
       })
     }).addTo(layer);
-    m.bindPopup(`<div class="pop"><b>${city}</b><small>${days.map(d => d.date + " " + d.title).join("<br>")}</small></div>`);
+    m.bindPopup(`<div class="pop"><b>${city} · ${days.length} 天</b><small>${days.map(d => d.date + " " + d.title).join("<br>")}</small></div>`);
   });
   const order = ["济州", "釜山", "首尔"].filter(c => centers[c]);
   if (order.length > 1) {
     L.polyline(order.map(c => centers[c]), { color: "#8a7f6d", weight: 2, dashArray: "5 7", opacity: .8 }).addTo(layer);
   }
-  map.setView([35.9, 127.3], 7);
+  const pts = order.map(c => centers[c]);
+  if (pts.length) map.fitBounds(pts, { padding: [60, 60], maxZoom: 8 }); else map.setView([35.9, 127.3], 7);
   document.getElementById("mapTitle").textContent = "全部行程 · 7 天";
 }
 
@@ -136,8 +141,8 @@ function renderPanel(day) {
   const el = document.getElementById("dayPanel");
   if (!day) {
     const rows = TRIP.days.map(d => `<tr data-go="${d.id}" style="cursor:pointer">
-      <td style="white-space:nowrap"><b>${esc(d.date)}</b><br><span style="color:#857b6c;font-size:11.5px">${esc(d.weekday)}</span></td>
-      <td><b>${esc(d.title)}</b><br><span style="color:#857b6c;font-size:12px">${esc(d.city)} · ${d.stops.length} 站</span></td>
+      <td style="white-space:nowrap"><b>${esc(d.date)}</b><br><span style="color:#6A7480;font-size:11.5px">${esc(d.weekday)}</span></td>
+      <td><b>${esc(d.title)}</b><br><span style="color:#6A7480;font-size:12px">${esc(d.city)} · ${d.stops.length} 站</span></td>
     </tr>`).join("");
     el.innerHTML = `<div class="dayhead"><div class="k">OVERVIEW</div><h2>7 天总览</h2>
       <p>点任意一天进入详情；每站可以点左上角的圆圈打卡。</p></div>
