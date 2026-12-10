@@ -237,7 +237,7 @@ function shopCard(s) {
     <div class="tip">${esc(s.tip)}</div>
     <div class="meta">${esc(s.price || "")}${s.addr ? " · " + esc(s.addr) : ""}</div>
     <div class="acts">
-      <a target="_blank" rel="noopener" href="${naverLink(s.ko)}">Naver</a>
+      <a target="_blank" rel="noopener" href="${naverLink(s.ko)}">Naver 照片/评价</a>
       <a target="_blank" rel="noopener" href="${gmapLink(s.lat, s.lon)}">Google</a>
       <a target="_blank" rel="noopener" href="${kakaoLink(s.ko)}">Kakao</a>
       ${s.src ? `<a target="_blank" rel="noopener" href="${s.src}">来源</a>` : ""}
