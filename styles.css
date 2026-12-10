@@ -73,32 +73,45 @@ button{font:inherit;cursor:pointer}
 .dayhead .k{font-size:11px;letter-spacing:.18em;color:var(--muted)}
 .dayhead h2{font-size:23px;margin:6px 0 6px;line-height:1.3}
 .dayhead p{margin:0;color:var(--muted);font-size:13px}
-.tl{list-style:none;margin:18px 0 0;padding:0}
-.tl li{position:relative;display:grid;grid-template-columns:64px 22px 1fr;gap:0 10px;padding:0 0 20px}
-.tl li::before{
-  content:"";position:absolute;left:74px;top:18px;bottom:0;width:1px;background:var(--line);
+.prog{margin-top:14px}
+.progtxt{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px}
+.prog i{display:block;height:5px;background:#e8e0d1;border-radius:99px;overflow:hidden}
+.prog b{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .2s}
+.stops{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.stop{
+  position:relative;display:grid;grid-template-columns:26px 1fr;gap:12px;align-items:start;
+  background:var(--card);border:1px solid var(--line);border-left:3px solid #cfc3ad;
+  border-radius:12px;padding:13px 15px;box-shadow:var(--shadow);transition:.15s;
 }
-.tl li:last-child::before{display:none}
-.tl .t{font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;padding-top:1px;text-align:right}
-.tl .g{display:flex;justify-content:center;padding-top:2px}
-.tl .g i{
-  width:13px;height:13px;border-radius:50%;background:var(--card);border:2px solid var(--accent);
-  display:block;z-index:1;margin-top:3px;
+.stop:hover{border-color:#c9bda6;border-left-color:#c9bda6}
+.stop.food{border-left-color:#c4472b}
+.stop.cafe{border-left-color:#b07d3a}
+.stop.sight{border-left-color:#5b8c5a}
+.stop.market{border-left-color:#d9a441}
+.stop.flight{border-left-color:#3f7cc4}
+.stop.train{border-left-color:#7a5fa8}
+.stop.bus{border-left-color:#8a7f6d}
+.stop.hotel{border-left-color:#6b7280}
+.stop.event{border-left-color:#b5485d}
+.tick{
+  width:24px;height:24px;border-radius:50%;border:1.5px solid #cfc3ad;background:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;margin-top:2px;padding:0;line-height:1;
 }
-.tl .c b{display:block;font-size:14.5px;line-height:1.4}
-.tl .c span{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
-.tl .c .link{
-  display:inline-block;margin-top:6px;font-size:11.5px;color:var(--accent);
-  border-bottom:1px solid rgba(196,71,43,.3);margin-right:12px;
-}
-.tl .c .link:hover{border-color:var(--accent)}
-.tl .c .edit{
-  display:inline-block;margin-top:6px;font-size:11.5px;color:var(--muted);
-  border:1px dashed var(--line);border-radius:6px;padding:1px 7px;background:transparent;
-}
-.tl li.flight .g i{border-radius:2px;transform:rotate(45deg)}
-.tl li.food .g i{background:var(--accent)}
-.tl li.custom .g i{background:var(--ink);border-color:var(--ink)}
+.tick:hover{border-color:var(--accent)}
+.stop.done{opacity:.5}
+.stop.done .tick{background:var(--accent);border-color:var(--accent)}
+.stop.done h3,.stop.done p{text-decoration:line-through}
+.sm{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-bottom:5px}
+.sm .tm{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;font-size:13px}
+.tag{background:#efe8da;color:#5b5347;border-radius:6px;padding:1px 7px;font-size:11px}
+.cost{margin-left:auto;font-variant-numeric:tabular-nums;color:#6f6250;font-size:12px}
+.cost.free{color:#a89e8c}
+.stop h3{font-size:15px;line-height:1.45;font-weight:600;margin:0}
+.stop p{margin:4px 0 0;font-size:12.5px;color:var(--muted);line-height:1.55}
+.stop .acts{display:flex;gap:12px;margin-top:8px;align-items:center;flex-wrap:wrap}
+.stop .acts .link{margin:0;font-size:11.5px;color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(196,71,43,.3)}
+.stop .acts .link:hover{border-color:var(--accent)}
+.stop .acts .edit{font-size:11.5px;color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:1px 7px;background:transparent}
 
 .notes{margin-top:8px;background:#f1ebdf;border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:14px 16px}
 .notes h4{font-size:12px;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
